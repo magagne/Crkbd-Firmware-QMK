@@ -9,3 +9,4 @@
 
 # Generated locally from the shared keymaps, including private macro values.
 /src/vial-qmk/keyboards/crkbd/keymaps/vial/*.generated.*
+/src/vial-qmk/keyboards/crkbd/keymaps/vial/Crkbd-Config-Generator/

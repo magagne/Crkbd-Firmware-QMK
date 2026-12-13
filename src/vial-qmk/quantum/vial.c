@@ -20,7 +20,10 @@
 
 #include "dynamic_keymap.h"
 #include "quantum.h"
-#include "vial_generated_keyboard_definition.h"
+#ifndef VIAL_DEFINITION_HEADER
+#    define VIAL_DEFINITION_HEADER "vial_generated_keyboard_definition.h"
+#endif
+#include VIAL_DEFINITION_HEADER
 
 #include "vial_ensure_keycode.h"
 

@@ -4,15 +4,24 @@ import json
 import lzma
 
 def main():
-    if len(sys.argv) != 3:
-        print("Usage: vial_generate_defition.py path-to-vial.json path-to-output.h")
+    if len(sys.argv) not in (3, 4):
+        print("Usage: vial_generate_definition.py path-to-vial.json path-to-output.h [keycode-overlay.json]")
         return 1
 
     with open(sys.argv[1], "r") as inf:
-        data = inf.read()
+        definition = json.load(inf)
+
+    if len(sys.argv) == 4:
+        keys = definition["customKeycodes"]
+        with open(sys.argv[3]) as overlay:
+            for slot, entry in json.load(overlay).items():
+                index = int(slot)
+                if not 0 <= index < len(keys) or keys[index]["name"] != f"RESERVED_{index:02d}":
+                    raise ValueError(f"Custom keycode slot {slot} is not reserved")
+                keys[index] = entry
 
     # minify json
-    data = json.dumps(json.loads(data), separators=(',', ':')).strip()
+    data = json.dumps(definition, separators=(',', ':')).strip()
 
     # compress
     data = lzma.compress(data.encode("utf-8"))

@@ -1,0 +1,22 @@
+{
+    "0": {
+        "name": "HID_DRAG_SCROLL",
+        "title": "HID Drag Scroll",
+        "shortName": "HID_DS"
+    },
+    "1": {
+        "name": "LED_DRAG_SCROLL",
+        "title": "LED Drag Scroll",
+        "shortName": "LED_DS"
+    },
+    "15": {
+        "name": "HID_TEMPORARY_DPI",
+        "title": "Temporary DPI (Raw HID)",
+        "shortName": "HID_DPI"
+    },
+    "16": {
+        "name": "LED_TEMPORARY_DPI",
+        "title": "Temporary DPI (Num Lock)",
+        "shortName": "LED_DPI"
+    }
+}

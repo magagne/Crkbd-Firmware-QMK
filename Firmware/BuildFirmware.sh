@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # QMK-Firmware firmware builder
-# Builds: crkbd/rev4_1:vial
+# Default target: crkbd/rev4_1:vial
 #
 # Native QMK build — no Docker.
 # Uses the Arm GNU Toolchain 15.3 explicitly.
@@ -15,12 +15,41 @@ REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 QMK_DIR="$REPO_DIR/src/vial-qmk"
 FIRMWARE_DIR="$SCRIPT_DIR"
 
-FIRMWARE_NAME="crkbd_rev4_1_vial.uf2"
+if (( $# > 1 )); then
+    echo "Usage: $0 [rev4_1|rev5_0/standard|rev5_0/mini]" >&2
+    exit 2
+fi
+
+revision="${1-rev4_1}"
+case "$revision" in
+    rev4_1)          KEYMAP=vial;           extension=uf2 ;;
+    rev5_0/standard) KEYMAP=vial_rev5;      extension=bin ;;
+    rev5_0/mini)     KEYMAP=vial_rev5_mini; extension=bin ;;
+    *) echo "Unknown Corne revision: $revision" >&2; exit 2 ;;
+esac
+BUILD_TARGET="crkbd/$revision"
+if [[ ! -d "$QMK_DIR/keyboards/$BUILD_TARGET" || ! -d "$QMK_DIR/keyboards/crkbd/keymaps/$KEYMAP" ]]; then
+    echo "The $BUILD_TARGET:$KEYMAP port is not installed in this checkout." >&2
+    exit 1
+fi
+
+FIRMWARE_NAME="${BUILD_TARGET//\//_}_${KEYMAP}.$extension"
 FIRMWARE_SOURCE="$QMK_DIR/.build/$FIRMWARE_NAME"
 ROOT_FIRMWARE="$QMK_DIR/$FIRMWARE_NAME"
 
-BUILD_TARGET="crkbd/rev4_1"
-KEYMAP="vial"
+# An explicit yes/no environment setting overrides the saved profile for one build.
+if [[ -z ${PLOOPY_ENABLE+x} ]]; then
+    ploopy_profile="$(cat "$SCRIPT_DIR/Ploopy-Enable-Disable.conf")"
+    case "$ploopy_profile" in
+        ON)  PLOOPY_ENABLE=yes ;;
+        OFF) PLOOPY_ENABLE=no ;;
+        *) echo "ERROR: Ploopy-Enable-Disable.conf must contain ON or OFF." >&2; exit 1 ;;
+    esac
+fi
+case "$PLOOPY_ENABLE" in
+    yes|no) ;;
+    *) echo "ERROR: PLOOPY_ENABLE must be yes or no." >&2; exit 1 ;;
+esac
 
 ARM_GCC="${ARM_GCC:-}"
 
@@ -60,18 +89,18 @@ echo "→ Arm GNU Toolchain:"
 echo "→ QMK directory:"
 echo "  $QMK_DIR"
 
+echo "→ Ploopy enabled: $PLOOPY_ENABLE"
 echo "→ Building $BUILD_TARGET:$KEYMAP..."
 echo
 
 rm -f "$FIRMWARE_SOURCE"
 rm -f "$ROOT_FIRMWARE"
-rm -f "$FIRMWARE_DIR/$FIRMWARE_NAME"
 
 cd "$QMK_DIR"
 
 # QMK is vendored inside this repository, whose shared keymap submodule is
 # outside the QMK tree. QMK's submodule sync assumes it owns the Git root.
-PATH="$ARM_TOOLCHAIN:$PATH" make SKIP_GIT=yes "$BUILD_TARGET:$KEYMAP"
+PATH="$ARM_TOOLCHAIN:$PATH" make PLOOPY_ENABLE="$PLOOPY_ENABLE" SKIP_GIT=yes "$BUILD_TARGET:$KEYMAP"
 
 echo
 echo "→ Checking firmware output..."
@@ -81,8 +110,8 @@ if [[ ! -f "$FIRMWARE_SOURCE" ]]; then
     echo "ERROR: Build completed but the expected firmware was not found:"
     echo "  $FIRMWARE_SOURCE"
     echo
-    echo "Available UF2 files in .build:"
-    find "$QMK_DIR/.build" -maxdepth 1 -type f -name '*.uf2' -print 2>/dev/null || true
+    echo "Available firmware files in .build:"
+    find "$QMK_DIR/.build" -maxdepth 1 -type f -name "*.$extension" -print 2>/dev/null || true
     exit 1
 fi
 

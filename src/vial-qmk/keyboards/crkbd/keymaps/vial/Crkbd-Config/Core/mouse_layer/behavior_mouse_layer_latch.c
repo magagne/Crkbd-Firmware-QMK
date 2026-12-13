@@ -8,10 +8,10 @@ bool behavior_mouse_layer_latch_process(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case LatchMouseLayer_mac:
-            behavior_latch_mouse_layer_set(PLOOPY_MAC_MOUSE_LAYER);
+            behavior_latch_mouse_layer_set(CORNE_MAC_MOUSE_LAYER);
             return true;
         case LatchMouseLayer_win:
-            behavior_latch_mouse_layer_set(PLOOPY_WINDOWS_MOUSE_LAYER);
+            behavior_latch_mouse_layer_set(CORNE_WINDOWS_MOUSE_LAYER);
             return true;
         default:
             return false;

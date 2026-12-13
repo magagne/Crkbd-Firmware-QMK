@@ -20,32 +20,47 @@ including its combos and macros. QMK-specific layers 10 and 11 are preserved.
 
     crkbd/rev4_1:vial
 
+### Corne rev5 preparation
+
+Running `Firmware/BuildFirmware.sh` without arguments builds rev4.1. The script also recognizes
+`rev5_0/standard` and `rev5_0/mini` and stops before compiling if the board or its Vial keymap
+is missing. Rev4.1 is currently the only integrated target.
+
+Foostan keeps the [rev5 board definitions](https://github.com/foostan/kbd_firmware/tree/main/keyboards/crkbd/qmk/qmk_firmware/rev5_0)
+separate from the [Vial keymaps](https://github.com/foostan/kbd_firmware/tree/main/keyboards/crkbd/vial-kb/vial-qmk/keymaps).
+The standard board uses `vial_rev5` and the mini uses `vial_rev5_mini`. Both use STM32G0B1 with
+STM32 DFU. The build script expects a revision-specific `.bin` for these targets.
+
+When porting, add the board definitions under `keyboards/crkbd/rev5_0/` and use each variant’s
+Vial identity and matrix definition. Reuse the Corne configuration and optional Ploopy code.
+Verify generated key positions, combo positions and Vial layout against each variant before flashing.
+
 ## Repository structure
 
     Firmware/
     ├── BuildFirmware.sh
+    ├── Ploopy-Enable-Disable.conf   (ON or OFF)
     └── crkbd_rev4_1_vial.uf2
 
     src/vial-qmk/keyboards/crkbd/keymaps/vial/
+    ├── config.h
     ├── keymap.c
+    ├── vial.json
+    ├── Crkbd-Config-Generator/  (local build outputs)
     ├── rules.mk
-    └── modules/
-        ├── Ploopy/
-        │   ├── behavior_mouse_layer.h
-        │   ├── behavior_mouse_layer_auto.c
-        │   ├── behavior_mouse_layer_controller.c
-        │   ├── behavior_mouse_layer_hold.c
-        │   ├── behavior_mouse_layer_kp_or_hold.c
-        │   ├── behavior_mouse_layer_kp_or_latch.c
-        │   ├── behavior_mouse_layer_latch.c
-        │   ├── behavior_mouse_layer_unlatch.c
-        │   ├── behavior_raw_drag_scroll.c
-        │   └── behavior_raw_temporary_dpi.c
-        └── tap_dance/
-            ├── tap_dance.c
-            └── tap_dance.h
+    └── Crkbd-Config/
+        ├── Core/         (keycodes, mouse layer, tap dance and Vial defaults)
+        └── AddOn/
+            ├── Ploopy-Enable-Disable.h      (active or inactive bindings)
+            └── Ploopy/                      (optional module and Vial labels)
 
 The custom firmware modules are kept with the VIAL keymap so their implementation and integration points remain together.
+
+## Optional Ploopy integration
+
+The **Corne standard firmware** profile is the default. It includes manual mouse layers, pointer movement, wheel keys, clicks and Vial. Ploopy integration is optional. The four trackball positions in the Vial keycode list are reserved. Shared layout bindings for DragScroll and temporary DPI resolve to KC_NO.
+
+Set `Firmware/Ploopy-Enable-Disable.conf` to `ON` for Nano 2 and Bridge HID support or `OFF` for Corne standard firmware. Run `./Firmware/BuildFirmware.sh` after saving. To override the file for one build, set `PLOOPY_ENABLE=yes` or `PLOOPY_ENABLE=no` when running the script.
 
 ## Building
 
@@ -101,11 +116,8 @@ or reset the dynamic keymap to use the compiled defaults.
 
 ## Custom firmware functionality
 
-The firmware provides:
+Both profiles provide:
 
-- HID Auto Mouse Layer
-- Drag scrolling
-- Scroll Lock HID control for DragScroll
 - Modified mouse clicks
 - QMK mouse keys
 - RGB controls
@@ -116,7 +128,7 @@ The firmware provides:
 
 The custom firmware modules are located at:
 
-    src/vial-qmk/keyboards/crkbd/keymaps/vial/modules/
+    src/vial-qmk/keyboards/crkbd/keymaps/vial/Crkbd-Config/
 
 ## Combos and macros
 
@@ -133,7 +145,7 @@ stored unencrypted in keyboard EEPROM, so avoid storing credentials or other
 sensitive data. The ZMK Bluetooth-selection macros map to QMK default-layer
 changes; this wired QMK target cannot select Bluetooth profiles.
 
-## HID Auto Mouse Layer
+## Optional Ploopy auto mouse layer
 
 HID Auto Mouse Layer automatically enables the mouse layer when the Ploopy Nano-2 reports trackball activity.
 
@@ -157,7 +169,7 @@ For the current layout:
     Timeout: 400 ms
     Practical tuning range: approximately 300–700 ms
 
-The QMK Auto Mouse Layer timeout is **400 ms**, matching the ZMK configuration. It can be overridden with `PLOOPY_AUTO_MOUSE_LAYER_TIMEOUT`; a practical tuning range is approximately **300–700 ms**.
+The QMK Auto Mouse Layer timeout is **400 ms**. It can be overridden with `PLOOPY_AUTO_MOUSE_LAYER_TIMEOUT`; a practical tuning range is approximately **300–700 ms**.
 
 ### Windows
 
@@ -197,7 +209,7 @@ Changing away from the relevant base layer disables the corresponding Auto Mouse
 
 DragScroll is implemented as a separate module:
 
-    src/vial-qmk/keyboards/crkbd/keymaps/vial/modules/Ploopy/
+    src/vial-qmk/keyboards/crkbd/keymaps/vial/Crkbd-Config/AddOn/Ploopy/
 
 The module provides:
 
@@ -220,7 +232,7 @@ The DragScroll implementation is independent of the Auto Mouse Layer implementat
 
 Tap Dance is implemented as a separate module:
 
-    src/vial-qmk/keyboards/crkbd/keymaps/vial/modules/tap_dance/
+    src/vial-qmk/keyboards/crkbd/keymaps/vial/Crkbd-Config/Core/tap_dance/
 
 The module provides:
 
@@ -257,28 +269,25 @@ The Tap Dance implementation is independent of DragScroll and HID Auto Mouse Lay
 
 ## Custom keycodes
 
-The firmware currently defines:
+The Corne standard firmware profile includes these mouse-layer and system keycodes:
 
-    HID_DragScroll
-    LED_DragScroll
     HOLD_MOUSE_LAYER_MAC / HOLD_MOUSE_LAYER_WIN
     LATCH_MOUSE_LAYER_MAC / LATCH_MOUSE_LAYER_WIN
     UNLATCH_MOUSE_LAYER_MAC / UNLATCH_MOUSE_LAYER_WIN
     KP_OR_HOLD_MOUSE_LAYER_MAC_N / KP_OR_HOLD_MOUSE_LAYER_WIN_N
     KP_OR_LATCH_MOUSE_LAYER_MAC_N / KP_OR_LATCH_MOUSE_LAYER_WIN_N
-    HID_TEMPORARY_DPI / LED_TEMPORARY_DPI
     APPLE_GLOBE
 
-These keycodes implement firmware functionality.
+The optional module adds HID and LED DragScroll and temporary DPI. Its four Vial slot labels come from `Crkbd-Config/AddOn/Ploopy/vial-keycodes.json`.
 
 The compiled default assigns custom keycodes in `keymap.c`. VIAL can change
 those assignments and persist them in EEPROM.
 
 The mouse-layer controller arbitrates automatic and manual activation for
-layers 3 (Mac) and 7 (Windows). Manual hold/latch requests signal temporary
+layers 3 (Mac) and 7 (Windows). With Ploopy enabled, manual hold/latch requests signal temporary
 DPI only for the selected host; automatic activation does not. The `KP_OR_*_N`
 keys tap `N` when released before the 300 ms tapping term, or hold/latch the
-host's Mouse layer when held through the term. The standalone temporary-DPI
+host's Mouse layer when held through the term. The optional temporary-DPI
 keys use Raw HID on Mac and a Num Lock pulse on Windows.
 
 The `KpOrHoldMouseLayerMac(kc)`, `KpOrHoldMouseLayerWin(kc)`,
@@ -318,7 +327,7 @@ Then:
 
 When changing a custom firmware module, keep its header and source together under:
 
-    src/vial-qmk/keyboards/crkbd/keymaps/vial/modules/
+    src/vial-qmk/keyboards/crkbd/keymaps/vial/Crkbd-Config/
 
 ## Hardware
 
@@ -340,24 +349,23 @@ The script uses repository-relative paths and does not depend on a developer-spe
 
 ## QMK keymap generation
 
-Edit `../Crkbd-Keymap-Generator/Keymaps/corne-keymap-common.yaml` for layers 0–9
-shared with ZMK, and `../Crkbd-Keymap-Generator/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
+Edit `../Crkbd-Config-Generator/Keymaps/corne-keymap-common.yaml` for layers 0–9
+shared with ZMK, and `../Crkbd-Config-Generator/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
 layer 10. QMK automatically
 generates its layer, combo, macro and behavior headers before compiling,
 including when using the project build script or `make crkbd/rev4_1:vial`.
 
 The dictionary and generators live in the sibling checkout
-`../Crkbd-Keymap-Generator`. Clone that private repository alongside this
+`../Crkbd-Config-Generator`. Clone that private repository alongside this
 firmware repository, and make Ruby available on your path. Vial can
 override compiled defaults already saved in the keyboard.
 
 ## Macros and combos
 
-Shared combo positions are in `../Crkbd-Keymap-Generator/Combos/corne-combo-common.yaml`;
-QMK actions and layers are in `../Crkbd-Keymap-Generator/Combos/corne-combo-qmk.yaml`.
-Shared macro sequences are in `../Crkbd-Keymap-Generator/Macros/corne-macro-common.yaml`;
-QMK Vial slots are in `../Crkbd-Keymap-Generator/Macros/corne-macro-qmk.yaml`. The
-TapHoldCircTrema tap/hold behavior is in `../Crkbd-Keymap-Generator/Behaviours/corne-behaviors.yaml`.
+Shared combo positions, actions and layers are in `../Crkbd-Config-Generator/Combos/corne-combo-common.yaml`.
+Shared macro sequences are in `../Crkbd-Config-Generator/Macros/corne-macro-common.yaml`;
+QMK Vial slots are in `../Crkbd-Config-Generator/Macros/corne-macro-qmk.yaml`. The
+TapHoldCircTrema tap/hold behavior is in `../Crkbd-Config-Generator/Behaviours/corne-behaviors.yaml`.
 Its Vial slot is initialized at startup, replacing any Vial edits to that slot.
 
 The shared macro file contains sensitive values and must remain private.

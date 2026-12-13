@@ -7,13 +7,13 @@ bool behavior_mouse_layer_unlatch_process(uint16_t keycode,
     switch (keycode) {
         case UnlatchMouseLayer_mac:
         case ExitMouseLayer_mac:
-            mouse_layer = PLOOPY_MAC_MOUSE_LAYER;
-            base_layer = PLOOPY_MAC_BASE_LAYER;
+            mouse_layer = CORNE_MAC_MOUSE_LAYER;
+            base_layer = CORNE_MAC_BASE_LAYER;
             break;
         case UnlatchMouseLayer_win:
         case ExitMouseLayer_win:
-            mouse_layer = PLOOPY_WINDOWS_MOUSE_LAYER;
-            base_layer = PLOOPY_WINDOWS_BASE_LAYER;
+            mouse_layer = CORNE_WINDOWS_MOUSE_LAYER;
+            base_layer = CORNE_WINDOWS_BASE_LAYER;
             break;
         default:
             return false;

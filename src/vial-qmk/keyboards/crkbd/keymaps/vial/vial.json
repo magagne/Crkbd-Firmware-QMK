@@ -9,14 +9,14 @@
     },
     "customKeycodes": [
         {
-            "name": "HID_DRAG_SCROLL",
-            "title": "HID Drag Scroll",
-            "shortName": "HID_DS"
+            "name": "RESERVED_00",
+            "title": "Reserved 00",
+            "shortName": "—"
         },
         {
-            "name": "LED_DRAG_SCROLL",
-            "title": "LED Drag Scroll",
-            "shortName": "LED_DS"
+            "name": "RESERVED_01",
+            "title": "Reserved 01",
+            "shortName": "—"
         },
         {
             "name": "LCLK_LCLK",
@@ -84,14 +84,14 @@
             "shortName": "KP_LATCW"
         },
         {
-            "name": "HID_TEMPORARY_DPI",
-            "title": "Temporary DPI (Raw HID)",
-            "shortName": "HID_DPI"
+            "name": "RESERVED_15",
+            "title": "Reserved 15",
+            "shortName": "—"
         },
         {
-            "name": "LED_TEMPORARY_DPI",
-            "title": "Temporary DPI (Num Lock)",
-            "shortName": "LED_DPI"
+            "name": "RESERVED_16",
+            "title": "Reserved 16",
+            "shortName": "—"
         },
         {
             "name": "APPLE_GLOBE",

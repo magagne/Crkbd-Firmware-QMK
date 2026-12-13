@@ -1,4 +1,5 @@
-#include "behavior_mouse_layer.h"
+#include "../../Core/mouse_layer/mouse_layer_extension.h"
+#include "ploopy.h"
 
 #include <stdint.h>
 
@@ -49,7 +50,7 @@ static void update_state(bool windows_host) {
     }
 }
 
-void behavior_manual_temporary_dpi_set(bool windows_host, bool active) {
+void mouse_layer_manual_state(bool windows_host, bool active) {
     if (windows_host) {
         windows_manual_requested = active;
     } else {

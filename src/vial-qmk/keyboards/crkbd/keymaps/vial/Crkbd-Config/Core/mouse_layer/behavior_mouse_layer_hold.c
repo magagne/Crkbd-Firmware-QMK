@@ -4,10 +4,10 @@ bool behavior_mouse_layer_hold_process(uint16_t keycode, keyrecord_t *record) {
     uint8_t layer;
     switch (keycode) {
         case HoldMouseLayer_mac:
-            layer = PLOOPY_MAC_MOUSE_LAYER;
+            layer = CORNE_MAC_MOUSE_LAYER;
             break;
         case HoldMouseLayer_win:
-            layer = PLOOPY_WINDOWS_MOUSE_LAYER;
+            layer = CORNE_WINDOWS_MOUSE_LAYER;
             break;
         default:
             return false;

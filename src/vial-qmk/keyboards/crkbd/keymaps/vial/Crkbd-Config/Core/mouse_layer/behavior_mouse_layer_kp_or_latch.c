@@ -17,11 +17,11 @@ static bool kp_or_latch_keycode(uint16_t keycode, uint8_t *layer,
                                 uint8_t *tap_keycode) {
     switch (keycode) {
         case KpOrLatchMouseLayer_mac_N:
-            *layer = PLOOPY_MAC_MOUSE_LAYER;
+            *layer = CORNE_MAC_MOUSE_LAYER;
             *tap_keycode = KC_N;
             return true;
         case KpOrLatchMouseLayer_win_N:
-            *layer = PLOOPY_WINDOWS_MOUSE_LAYER;
+            *layer = CORNE_WINDOWS_MOUSE_LAYER;
             *tap_keycode = KC_N;
             return true;
     }
@@ -36,7 +36,7 @@ static bool kp_or_latch_keycode(uint16_t keycode, uint8_t *layer,
         return false;
     }
 
-    *layer = host == 0 ? PLOOPY_MAC_MOUSE_LAYER : PLOOPY_WINDOWS_MOUSE_LAYER;
+    *layer = host == 0 ? CORNE_MAC_MOUSE_LAYER : CORNE_WINDOWS_MOUSE_LAYER;
     *tap_keycode = offset % 0x60;
     return true;
 }
@@ -65,7 +65,7 @@ bool behavior_mouse_layer_kp_or_latch_process(uint16_t keycode,
     } else if (state->active) {
         if (!state->triggered &&
             timer_elapsed(state->started_at) >=
-                PLOOPY_MOUSE_LAYER_TAPPING_TERM) {
+                CORNE_MOUSE_LAYER_TAPPING_TERM) {
             state->triggered = true;
             behavior_latch_mouse_layer_set(state->layer);
         }
@@ -85,7 +85,7 @@ void behavior_mouse_layer_kp_or_latch_task(void) {
             struct kp_or_latch_state *state = &kp_or_latch_states[row][col];
             if (!state->active || state->triggered ||
                 timer_elapsed(state->started_at) <
-                    PLOOPY_MOUSE_LAYER_TAPPING_TERM) {
+                    CORNE_MOUSE_LAYER_TAPPING_TERM) {
                 continue;
             }
 

@@ -30,7 +30,13 @@ ifeq ($(strip $(QMK_SETTINGS)), yes)
 endif
 
 # Generate Vial layout definition header from JSON
-$(QUANTUM_DIR)/vial.c: $(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h
+VIAL_DEFINITION_HEADER := vial_generated_keyboard_definition.h
+ifneq ($(strip $(VIAL_KEYCODE_OVERLAY)),)
+    VIAL_DEFINITION_HEADER := vial_generated_profile_definition.h
+    OPT_DEFS += -DVIAL_DEFINITION_HEADER=\"$(VIAL_DEFINITION_HEADER)\"
+endif
 
-$(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h: $(KEYMAP_PATH)/vial.json
-	python3 util/vial_generate_definition.py $(KEYMAP_PATH)/vial.json $(INTERMEDIATE_OUTPUT)/src/vial_generated_keyboard_definition.h
+$(QUANTUM_DIR)/vial.c: $(INTERMEDIATE_OUTPUT)/src/$(VIAL_DEFINITION_HEADER)
+
+$(INTERMEDIATE_OUTPUT)/src/$(VIAL_DEFINITION_HEADER): $(KEYMAP_PATH)/vial.json $(VIAL_KEYCODE_OVERLAY) util/vial_generate_definition.py
+	python3 util/vial_generate_definition.py $< $@ $(VIAL_KEYCODE_OVERLAY)
