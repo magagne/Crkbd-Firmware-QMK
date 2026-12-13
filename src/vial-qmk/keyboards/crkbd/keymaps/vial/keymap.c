@@ -12,10 +12,10 @@
 #include "Crkbd-Config/Core/vial_defaults/vial_defaults.h"
 
 /* Generated encoder defaults, layers, macros, and media actions */
-#include "Crkbd-Config-Generator/encoder_map.generated.h"
-#include "Crkbd-Config-Generator/keymap_layers.generated.h"
-#include "Crkbd-Config-Generator/macros.generated.h"
-#include "Crkbd-Config-Generator/media_actions.generated.h"
+#include "Crkbd-Firmware-Config/encoder_map.generated.h"
+#include "Crkbd-Firmware-Config/keymap_layers.generated.h"
+#include "Crkbd-Firmware-Config/macros.generated.h"
+#include "Crkbd-Firmware-Config/media_actions.generated.h"
 
 /* ---------------------------------------------------------------------------
  * Mac and Windows brightness controls

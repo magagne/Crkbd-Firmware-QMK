@@ -46,7 +46,7 @@ Verify generated key positions, combo positions and Vial layout against each var
     ├── config.h
     ├── keymap.c
     ├── vial.json
-    ├── Crkbd-Config-Generator/  (local build outputs)
+    ├── Crkbd-Firmware-Config/  (local build outputs)
     ├── rules.mk
     └── Crkbd-Config/
         ├── Core/         (keycodes, mouse layer, tap dance and Vial defaults)
@@ -349,23 +349,23 @@ The script uses repository-relative paths and does not depend on a developer-spe
 
 ## QMK keymap generation
 
-Edit `../Crkbd-Config-Generator/Keymaps/corne-keymap-common.yaml` for layers 0–9
-shared with ZMK, and `../Crkbd-Config-Generator/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
+Edit `../Crkbd-Firmware-Config/Keymaps/corne-keymap-common.yaml` for layers 0–9
+shared with ZMK, and `../Crkbd-Firmware-Config/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
 layer 10. QMK automatically
 generates its layer, combo, macro and behavior headers before compiling,
 including when using the project build script or `make crkbd/rev4_1:vial`.
 
 The dictionary and generators live in the sibling checkout
-`../Crkbd-Config-Generator`. Clone that private repository alongside this
+`../Crkbd-Firmware-Config`. Clone that private repository alongside this
 firmware repository, and make Ruby available on your path. Vial can
 override compiled defaults already saved in the keyboard.
 
 ## Macros and combos
 
-Shared combo positions, actions and layers are in `../Crkbd-Config-Generator/Combos/corne-combo-common.yaml`.
-Shared macro sequences are in `../Crkbd-Config-Generator/Macros/corne-macro-common.yaml`;
-QMK Vial slots are in `../Crkbd-Config-Generator/Macros/corne-macro-qmk.yaml`. The
-TapHoldCircTrema tap/hold behavior is in `../Crkbd-Config-Generator/Behaviours/corne-behaviors.yaml`.
+Shared combo positions, actions and layers are in `../Crkbd-Firmware-Config/Combos/corne-combo-common.yaml`.
+Shared macro sequences are in `../Crkbd-Firmware-Config/Macros/corne-macro-common.yaml`;
+QMK Vial slots are in `../Crkbd-Firmware-Config/Macros/corne-macro-qmk.yaml`. The
+TapHoldCircTrema tap/hold behavior is in `../Crkbd-Firmware-Config/Behaviours/corne-behaviors.yaml`.
 Its Vial slot is initialized at startup, replacing any Vial edits to that slot.
 
 The shared macro file contains sensitive values and must remain private.
