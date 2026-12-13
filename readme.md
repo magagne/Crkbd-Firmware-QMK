@@ -18,29 +18,32 @@ including its combos and macros. QMK-specific layers 10 and 11 are preserved.
 
 ## Firmware target
 
-    crkbd/rev4_1:vial
+    crkbd/rev4_1/standard:vial
 
-### Corne rev5 preparation
+### Corne Rev4.1 variants
 
-Running `Firmware/BuildFirmware.sh` without arguments builds rev4.1. The script also recognizes
-`rev5_0/standard` and `rev5_0/mini` and stops before compiling if the board or its Vial keymap
-is missing. Rev4.1 is currently the only integrated target.
+Run `Firmware/BuildFirmware.sh` for Standard or `Firmware/BuildFirmware.sh rev4_1/mini` for Mini. Both use the shared custom keymap. Each variant has its own USB product ID, LED count and Vial layout. The Mini unlock keys use matrix row 0, columns 1 and 2.
 
-Foostan keeps the [rev5 board definitions](https://github.com/foostan/kbd_firmware/tree/main/keyboards/crkbd/qmk/qmk_firmware/rev5_0)
-separate from the [Vial keymaps](https://github.com/foostan/kbd_firmware/tree/main/keyboards/crkbd/vial-kb/vial-qmk/keymaps).
-The standard board uses `vial_rev5` and the mini uses `vial_rev5_mini`. Both use STM32G0B1 with
-STM32 DFU. The build script expects a revision-specific `.bin` for these targets.
+### Corne rev5 upstream sources
 
-When porting, add the board definitions under `keyboards/crkbd/rev5_0/` and use each variant’s
-Vial identity and matrix definition. Reuse the Corne configuration and optional Ploopy code.
-Verify generated key positions, combo positions and Vial layout against each variant before flashing.
+The [Rev5 board definitions](src/vial-qmk/keyboards/crkbd/rev5_0) and the stock Vial keymaps
+for [standard](src/vial-qmk/keyboards/crkbd/keymaps/vial_rev5) and
+[mini](src/vial-qmk/keyboards/crkbd/keymaps/vial_rev5_mini) come from
+[Foostan’s firmware at `7e94242`](https://github.com/foostan/kbd_firmware/tree/7e94242f7474761609d7ec16df0872a9785c2ccb/keyboards/crkbd).
+
+Both Rev5 boards use the STM32G0B1 and STM32 DFU. The current vendored Vial-QMK build
+rejects this processor. Building either Rev5 target requires STM32G0B1 platform support.
+The imported keymaps use Foostan’s bindings. The project’s generated layers, combos, macros
+and optional Ploopy support currently target Rev4.1.
+
+Running `Firmware/BuildFirmware.sh` without arguments builds Rev4.1.
 
 ## Repository structure
 
     Firmware/
     ├── BuildFirmware.sh
-    ├── Ploopy-Enable-Disable.conf   (ON or OFF)
-    └── crkbd_rev4_1_vial.uf2
+    ├── Parameters.conf   (ON or OFF)
+    └── crkbd_rev4_1_standard_vial.uf2
 
     src/vial-qmk/keyboards/crkbd/keymaps/vial/
     ├── config.h
@@ -60,7 +63,7 @@ The custom firmware modules are kept with the VIAL keymap so their implementatio
 
 The **Corne standard firmware** profile is the default. It includes manual mouse layers, pointer movement, wheel keys, clicks and Vial. Ploopy integration is optional. The four trackball positions in the Vial keycode list are reserved. Shared layout bindings for DragScroll and temporary DPI resolve to KC_NO.
 
-Set `Firmware/Ploopy-Enable-Disable.conf` to `ON` for Nano 2 and Bridge HID support or `OFF` for Corne standard firmware. Run `./Firmware/BuildFirmware.sh` after saving. To override the file for one build, set `PLOOPY_ENABLE=yes` or `PLOOPY_ENABLE=no` when running the script.
+Set `IsEnabled` under `[Ploopy]` in `Firmware/Parameters.conf` to `ON` for Nano 2 and Bridge HID support or `OFF` for Corne standard firmware. Run `./Firmware/BuildFirmware.sh` after saving. To override the file for one build, set `PLOOPY_ENABLE=yes` or `PLOOPY_ENABLE=no` when running the script.
 
 ## Building
 
@@ -72,11 +75,11 @@ From the repository root:
 
 The script builds:
 
-    crkbd/rev4_1:vial
+    crkbd/rev4_1/standard:vial
 
 The generated firmware is:
 
-    Firmware/crkbd_rev4_1_vial.uf2
+    Firmware/crkbd_rev4_1_standard_vial.uf2
 
 ## Manual build
 
@@ -85,7 +88,7 @@ The firmware can also be built directly from the bundled QMK source.
 From the repository root:
 
     cd src/vial-qmk
-    make crkbd/rev4_1:vial
+    make crkbd/rev4_1/standard:vial
 
 The ARM GNU toolchain must be available in the system PATH.
 
@@ -95,7 +98,7 @@ No developer-specific filesystem path is required.
 
 After building, flash:
 
-    Firmware/crkbd_rev4_1_vial.uf2
+    Firmware/crkbd_rev4_1_standard_vial.uf2
 
 to the Corne Rev4.1 using the normal RP2040 UF2 bootloader procedure.
 
@@ -337,7 +340,7 @@ Target hardware:
 
 QMK/VIAL target:
 
-    crkbd/rev4_1:vial
+    crkbd/rev4_1/standard:vial
 
 ## Build script
 
@@ -353,7 +356,7 @@ Edit `../Crkbd-Firmware-Config/Keymaps/corne-keymap-common.yaml` for layers 0–
 shared with ZMK, and `../Crkbd-Firmware-Config/Keymaps/corne-keymap-qmk.yaml` for the QMK Config
 layer 10. QMK automatically
 generates its layer, combo, macro and behavior headers before compiling,
-including when using the project build script or `make crkbd/rev4_1:vial`.
+including when using the project build script or `make crkbd/rev4_1/standard:vial`.
 
 The dictionary and generators live in the sibling checkout
 `../Crkbd-Firmware-Config`. Clone that private repository alongside this

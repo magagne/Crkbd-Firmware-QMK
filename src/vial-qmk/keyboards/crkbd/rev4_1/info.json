@@ -4,7 +4,6 @@
     "url": "https://github.com/foostan/crkbd",
     "usb": {
         "vid": "0x4653",
-        "pid": "0x0001",
         "device_version": "4.1.0"
     },
     "processor": "RP2040",
@@ -287,9 +286,7 @@
         "pin": "GP10"
     },
     "rgblight": {
-        "led_count": 46,
         "split": true,
-        "split_count": [23, 23],
         "max_brightness": 255,
         "animations": {
             "breathing": true

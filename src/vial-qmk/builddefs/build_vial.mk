@@ -38,5 +38,5 @@ endif
 
 $(QUANTUM_DIR)/vial.c: $(INTERMEDIATE_OUTPUT)/src/$(VIAL_DEFINITION_HEADER)
 
-$(INTERMEDIATE_OUTPUT)/src/$(VIAL_DEFINITION_HEADER): $(KEYMAP_PATH)/vial.json $(VIAL_KEYCODE_OVERLAY) util/vial_generate_definition.py
-	python3 util/vial_generate_definition.py $< $@ $(VIAL_KEYCODE_OVERLAY)
+$(INTERMEDIATE_OUTPUT)/src/$(VIAL_DEFINITION_HEADER): $(KEYMAP_PATH)/vial.json $(VIAL_KEYCODE_OVERLAY) $(VIAL_CUSTOM_KEYCODES_FROM) util/vial_generate_definition.py
+	python3 util/vial_generate_definition.py $< $@ $(VIAL_KEYCODE_OVERLAY) $(if $(VIAL_CUSTOM_KEYCODES_FROM),--custom-keycodes-from $(VIAL_CUSTOM_KEYCODES_FROM))

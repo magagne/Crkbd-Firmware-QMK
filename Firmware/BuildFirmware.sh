@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # QMK-Firmware firmware builder
-# Default target: crkbd/rev4_1:vial
+# Default target: crkbd/rev4_1/standard:vial
 #
 # Native QMK build — no Docker.
 # Uses the Arm GNU Toolchain 15.3 explicitly.
@@ -16,13 +16,15 @@ QMK_DIR="$REPO_DIR/src/vial-qmk"
 FIRMWARE_DIR="$SCRIPT_DIR"
 
 if (( $# > 1 )); then
-    echo "Usage: $0 [rev4_1|rev5_0/standard|rev5_0/mini]" >&2
+    echo "Usage: $0 [rev4_1/standard|rev4_1/mini|rev5_0/standard|rev5_0/mini]" >&2
     exit 2
 fi
 
-revision="${1-rev4_1}"
+revision="${1-rev4_1/standard}"
+[[ "$revision" != rev4_1 ]] || revision=rev4_1/standard
 case "$revision" in
-    rev4_1)          KEYMAP=vial;           extension=uf2 ;;
+    rev4_1/mini)     KEYMAP=vial_mini;      extension=uf2 ;;
+    rev4_1/standard) KEYMAP=vial;           extension=uf2 ;;
     rev5_0/standard) KEYMAP=vial_rev5;      extension=bin ;;
     rev5_0/mini)     KEYMAP=vial_rev5_mini; extension=bin ;;
     *) echo "Unknown Corne revision: $revision" >&2; exit 2 ;;
@@ -39,11 +41,14 @@ ROOT_FIRMWARE="$QMK_DIR/$FIRMWARE_NAME"
 
 # An explicit yes/no environment setting overrides the saved profile for one build.
 if [[ -z ${PLOOPY_ENABLE+x} ]]; then
-    ploopy_profile="$(cat "$SCRIPT_DIR/Ploopy-Enable-Disable.conf")"
+    if ! ploopy_profile="$(git config --file "$SCRIPT_DIR/Parameters.conf" --get-all Ploopy.IsEnabled)"; then
+        echo "ERROR: Missing or invalid [Ploopy] IsEnabled in Parameters.conf." >&2
+        exit 1
+    fi
     case "$ploopy_profile" in
         ON)  PLOOPY_ENABLE=yes ;;
         OFF) PLOOPY_ENABLE=no ;;
-        *) echo "ERROR: Ploopy-Enable-Disable.conf must contain ON or OFF." >&2; exit 1 ;;
+        *) echo "ERROR: [Ploopy] IsEnabled in Parameters.conf must be ON or OFF." >&2; exit 1 ;;
     esac
 fi
 case "$PLOOPY_ENABLE" in

@@ -31,13 +31,13 @@ SRC += Crkbd-Config/Core/mouse_layer/behavior_mouse_layer_unlatch.c
 
 # Direct make builds use the same saved profile as BuildFirmware.sh.
 ifndef PLOOPY_ENABLE
-    CORNE_PLOOPY_PROFILE := $(strip $(shell cat "$(CORNE_REPO_ROOT)/Firmware/Ploopy-Enable-Disable.conf"))
+    CORNE_PLOOPY_PROFILE := $(strip $(shell git config --file "$(CORNE_REPO_ROOT)/Firmware/Parameters.conf" --get-all Ploopy.IsEnabled))
     ifeq ($(CORNE_PLOOPY_PROFILE),ON)
         PLOOPY_ENABLE := yes
     else ifeq ($(CORNE_PLOOPY_PROFILE),OFF)
         PLOOPY_ENABLE := no
     else
-        $(error Ploopy-Enable-Disable.conf must contain ON or OFF)
+        $(error [Ploopy] IsEnabled in Parameters.conf must be ON or OFF)
     endif
 endif
 ifeq ($(PLOOPY_ENABLE),yes)

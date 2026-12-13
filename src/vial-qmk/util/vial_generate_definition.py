@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
+import argparse
 import sys
 import json
 import lzma
 
 def main():
-    if len(sys.argv) not in (3, 4):
-        print("Usage: vial_generate_definition.py path-to-vial.json path-to-output.h [keycode-overlay.json]")
-        return 1
+    parser = argparse.ArgumentParser()
+    parser.add_argument("definition")
+    parser.add_argument("output")
+    parser.add_argument("overlay", nargs="?")
+    parser.add_argument("--custom-keycodes-from")
+    args = parser.parse_args()
 
-    with open(sys.argv[1], "r") as inf:
+    with open(args.definition) as inf:
         definition = json.load(inf)
 
-    if len(sys.argv) == 4:
+    if args.custom_keycodes_from:
+        with open(args.custom_keycodes_from) as source:
+            definition["customKeycodes"] = json.load(source)["customKeycodes"]
+
+    if args.overlay:
         keys = definition["customKeycodes"]
-        with open(sys.argv[3]) as overlay:
+        with open(args.overlay) as overlay:
             for slot, entry in json.load(overlay).items():
                 index = int(slot)
                 if not 0 <= index < len(keys) or keys[index]["name"] != f"RESERVED_{index:02d}":
@@ -26,7 +34,7 @@ def main():
     # compress
     data = lzma.compress(data.encode("utf-8"))
 
-    with open(sys.argv[2], "w") as outf:
+    with open(args.output, "w") as outf:
         outf.write("#pragma once\n")
         outf.write("static const unsigned char keyboard_definition[] PROGMEM = {")
         arr = ["0x{:02X}".format(b) for b in data]
