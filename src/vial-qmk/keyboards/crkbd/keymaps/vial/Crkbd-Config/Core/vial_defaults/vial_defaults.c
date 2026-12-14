@@ -10,8 +10,8 @@
 
 #include "Crkbd-Config/Core/include/keymap_keycodes.h"
 #include "Crkbd-Config/AddOn/Ploopy-Enable-Disable.h"
-#include "Crkbd-Firmware-Config/combo_layers.generated.h"
-#include "Crkbd-Firmware-Config/macro_defaults.generated.h"
+#include "Crkbd-Firmware-Configurator/combo_layers.generated.h"
+#include "Crkbd-Firmware-Configurator/macro_defaults.generated.h"
 
 #define LEGACY_COMBO_DEFAULTS_MAGIC 0x5A4D4B43UL
 #define VIAL_COMBO_AND_MACRO_DEFAULTS_MAGIC 0x5A4D4B44UL
@@ -25,7 +25,7 @@ _Static_assert(VIAL_COMBO_COUNT == VIAL_COMBO_ENTRIES,
 static const vial_combo_entry_t vial_combo_defaults[VIAL_COMBO_COUNT] = {
 #define VIAL_COMBO(name, input_0, input_1, keycode) \
     [name] = {.input = {input_0, input_1}, .output = keycode},
-#include "Crkbd-Firmware-Config/combos.generated.def"
+#include "Crkbd-Firmware-Configurator/combos.generated.def"
 #undef VIAL_COMBO
 };
 
